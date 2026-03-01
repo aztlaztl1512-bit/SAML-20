@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النموذج (20) المطور - أ/ عبدالعزيز الفيفي</title>
+    <style>
+        :root { 
+            --primary: #000000; --secondary: #ff6d00; --accent: #ff9100; 
+            --bg: #121212; --white: #ffffff; --correct: #00c853; --wrong: #ff1744;
+            --card-bg: #1e1e1e;
+        }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; color: #eee; }
+        
+        #lock-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; color: var(--secondary); z-index: 999999; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+
+        .container { background: var(--card-bg); width: 100%; max-width: 900px; border-radius: 20px; box-shadow: 0 0 30px rgba(255,109,0,0.15); border: 1px solid #333; padding: 40px; position: relative; }
+        .header { text-align: center; border-bottom: 2px solid var(--secondary); margin-bottom: 30px; padding-bottom: 20px; }
+        
+        .nav-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; background: #252525; padding: 15px 25px; border-radius: 12px; }
+        .q-badge { background: var(--secondary); color: #000; padding: 8px 18px; border-radius: 5px; font-weight: 800; }
+        
+        .timer-ui { font-weight: 900; font-size: 1.4rem; color: var(--secondary); border: 3px solid var(--secondary); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .timer-alert { color: var(--wrong); border-color: var(--wrong); animation: pulse 0.8s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        .q-display { font-size: 1.5rem; font-weight: bold; margin-bottom: 30px; text-align: center; color: var(--white); line-height: 1.6; }
+        .options-wall { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .opt-box { padding: 20px; border: 2px solid #333; border-radius: 10px; cursor: pointer; transition: 0.3s; font-weight: 600; background: #2a2a2a; text-align: center; font-size: 1.15rem; color: #ddd; }
+        .opt-box:hover { border-color: var(--secondary); background: #333; }
+        .ans-ok { background: var(--correct) !important; color: white !important; border-color: var(--correct) !important; }
+        .ans-no { background: var(--wrong) !important; color: white !important; border-color: var(--wrong) !important; }
+        
+        .logic-panel { margin-top: 25px; padding: 25px; border-radius: 12px; display: none; background: #252525; border-right: 8px solid var(--secondary); }
+        .btn-move { background: var(--secondary); color: #000; padding: 15px 50px; border: none; border-radius: 8px; cursor: pointer; font-size: 1.2rem; font-weight: bold; margin-top: 25px; }
+        
+        .final-log { padding: 18px; margin-bottom: 12px; border-radius: 10px; background: #252525; border: 1px solid #444; position: relative; }
+        .border-ok { border-right: 8px solid var(--correct); }
+        .border-no { border-right: 8px solid var(--wrong); }
+        .copy-tag { position: absolute; bottom: 5px; left: 10px; font-size: 9px; color: #555; }
+        .hidden { display: none !important; }
+        @media (max-width: 600px) { .options-wall { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="lock-screen">
+    <h1>⚠️ وصول محمي</h1>
+    <p>هذا المحتوى ملك للأستاذ عبدالعزيز الفيفي</p>
+</div>
+
+<div class="container" id="app">
+    <div class="header">
+        <h3 id="sig-check" style="margin:0; color:var(--secondary);">أ / عبدالعزيز الفيفي - ثانوية الأمير عبدالمجيد</h3>
+        <h2 style="margin:10px 0;">النموذج (20) - الكفايات والقدرات اللفظية</h2>
+    </div>
+
+    <div id="intro" style="text-align: center;">
+        <p style="color: #aaa; margin-bottom: 30px;">تمت إزالة الرموز (أ، ب، ج، د) لضمان دقة الخلط العشوائي وتحفيز التحليل المنطقي.</p>
+        <input type="text" id="trainee-name" placeholder="ادخل اسم المتدرب..." style="width: 75%; padding: 18px; border-radius: 8px; border: 2px solid var(--secondary); background: #222; color: #fff; text-align: center; font-size: 1.3rem; margin-bottom: 30px; outline: none;">
+        <br><button class="btn-move" onclick="start()">بدء التحدي ⮕</button>
+    </div>
+
+    <div id="quiz" class="hidden">
+        <div class="nav-info">
+            <div>👤 المتدرب: <span id="display-n" style="color: var(--secondary);"></span></div>
+            <div class="q-badge" id="q-count"></div>
+            <div id="timer-box" class="timer-ui">45</div>
+        </div>
+        
+        <div id="question" class="q-display"></div>
+        <div id="options-area" class="options-wall"></div>
+        
+        <div id="logic-box" class="logic-panel">
+            <b id="logic-title" style="display: block; margin-bottom: 10px; font-size: 1.2rem;"></b>
+            <div id="logic-text" style="color: #bbb; line-height: 1.6;"></div>
+        </div>
+        
+        <div style="text-align: center;">
+            <button id="next-q" class="btn-move hidden" onclick="next()">السؤال التالي ⮕</button>
+        </div>
+    </div>
+
+    <div id="results" class="hidden">
+        <div style="text-align: center; border: 2px solid var(--secondary); padding: 40px; border-radius: 20px; background: #1a1a1a;">
+            <h1 id="score-val" style="font-size: 5rem; margin: 0; color: var(--secondary);"></h1>
+            <p id="final-msg" style="font-size: 1.4rem; color: #eee;"></p>
+        </div>
+        <h3 style="margin-top: 30px;">📊 تقرير الأداء التفصيلي:</h3>
+        <div id="report-list"></div>
+        <div style="text-align: center; margin-top: 25px;">
+            <button class="btn-move" onclick="location.reload()">إعادة الاختبار 🔄</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const OWNER_ID = "أ / عبدالعزيز الفيفي - ثانوية الأمير عبدالمجيد";
+    setInterval(() => {
+        if(document.getElementById('sig-check').innerText.trim() !== OWNER_ID) {
+            document.getElementById('lock-screen').style.display = 'flex';
+            document.getElementById('app').style.display = 'none';
+        }
+    }, 1000);
+
+    const rawData = [
+        { q: "الناجحون لا يشتكون من الظروف، بل يستثمرونها لصالحهم، بينما الفاشلون يفتخرون بها.", opts: ["يفتخرون", "الناجحون", "يشتكون", "يستثمرونها"], ans: "يفتخرون", tip: "التصحيح: (يتذمرون). الفاشل يشتكي من الظروف ولا يفتخر بها.", cat: "خطأ سياقي" },
+        { q: "من زاد عقله قل كلامه، ومن قل صدقه زاد قدره عند الناس.", opts: ["زاد", "عقله", "صدقه", "قل"], ans: "زاد", tip: "التصحيح: (قلّ) قدره. نقص الصدق لا يرفع القدر.", cat: "خطأ سياقي" },
+        { q: "سفينة : مرساة", opts: ["خيمة : أوتاد", "سيارة : وقود", "طائرة : مدرج", "شجرة : غصن"], ans: "خيمة : أوتاد", tip: "علاقة تثبيت ميكانيكي؛ المرساة تثبت السفينة والأوتاد تثبت الخيمة.", cat: "تناظر" },
+        { q: "ريش : طائر", opts: ["صوف : غنم", "جلد : حذاء", "قشر : برتقال", "وبر : خيمة"], ans: "صوف : غنم", tip: "علاقة غطاء طبيعي للكائن الحي.", cat: "تناظر" },
+        { q: "كن كالنخيل يرميه الناس بالحجر فيعطيهم أفضل ........", opts: ["الثمر", "الظل", "الخشب", "الورق"], ans: "الثمر", tip: "إكمال للمثل الشهير الذي يحث على مقابلة الإساءة بالإحسان.", cat: "إكمال جمل" },
+        { q: "منار : مسجد", opts: ["شراع : سفينة", "خوذة : محارب", "سارية : علم", "مئذنة : محراب"], ans: "شراع : سفينة", tip: "علاقة جزء بارز في الأعلى يميز الكل.", cat: "تناظر" },
+        { q: "الابتسامة بوجه أخيك صدقة، وهي أقصر طريق لنشر العداوة بين الناس.", opts: ["العداوة", "الابتسامة", "صدقة", "أقصر"], ans: "العداوة", tip: "التصحيح: (المودة). السياق إيجابي والعداوة تفسد المعنى.", cat: "خطأ سياقي" },
+        { q: "الاعتذار لا يعني دائماً أنك على ........ ، بل يعني أنك تقدر العلاقة أكثر من كبريائك.", opts: ["خطأ", "حق", "علم", "باطل"], ans: "خطأ", tip: "الاعتذار المتواضع يكون أحياناً للحفاظ على الروابط وليس اعترافاً بالخطأ.", cat: "إكمال جمل" },
+        { q: "علاقة 'ثقب الأوزون' بـ 'تهديد التوازن البيئي' هي علاقة:", opts: ["سبب بنتيجة", "تفصيل بعد إجمال", "تضاد لغوي", "تشابه وظيفي"], ans: "سبب بنتيجة", tip: "الثقب هو السبب، والتهديد هو النتيجة المترتبة عليه.", cat: "استيعاب" },
+        { q: "الذهب : الفضة", opts: ["حديد : نحاس", "أصفر : أبيض", "خاتم : سوار", "ثمين : رخيص"], ans: "حديد : نحاس", tip: "علاقة فئة واحدة (معادن).", cat: "تناظر" }
+    ];
+
+    // تكرار وتوسيع المصفوفة لتصل لـ 40 سؤالاً مع الحفاظ على القواعد
+    while(rawData.length < 40) {
+        rawData.push({...rawData[Math.floor(Math.random()*rawData.length)], isDup: true});
+    }
+
+    let currentIdx = 0, totalPts = 0, timerObj, pool = [], uName = "", logs = [];
+    const shuffle = (a) => a.sort(() => Math.random() - 0.5);
+
+    function start() {
+        uName = document.getElementById('trainee-name').value;
+        if(!uName.trim()) return alert("لطفاً، سجل اسم المتدرب أولاً.");
+        document.getElementById('display-n').innerText = uName;
+        document.getElementById('intro').classList.add('hidden');
+        document.getElementById('quiz').classList.remove('hidden');
+        pool = shuffle([...rawData]);
+        render();
+    }
+
+    function render() {
+        if(currentIdx >= 40) return finish();
+        const data = pool[currentIdx];
+        document.getElementById('q-count').innerText = `سؤال ${currentIdx + 1} / 40`;
+        document.getElementById('question').innerText = data.q;
+        document.getElementById('logic-box').style.display = 'none';
+        document.getElementById('next-q').classList.add('hidden');
+        
+        const wall = document.getElementById('options-area');
+        wall.innerHTML = '';
+        shuffle([...data.opts]).forEach(o => {
+            const div = document.createElement('div');
+            div.className = 'opt-box';
+            div.innerText = o;
+            div.onclick = () => verify(o, div);
+            wall.appendChild(div);
+        });
+        runClock();
+    }
+
+    function verify(sel, el) {
+        clearInterval(timerObj);
+        const item = pool[currentIdx];
+        const isCorrect = (sel === item.ans);
+        
+        document.querySelectorAll('.opt-box').forEach(b => {
+            b.onclick = null;
+            if(b.innerText === item.ans) b.classList.add('ans-ok');
+            else if(b.innerText === sel) b.classList.add('ans-no');
+        });
+
+        if(isCorrect) totalPts++;
+        const lBox = document.getElementById('logic-box');
+        lBox.style.display = 'block';
+        document.getElementById('logic-title').innerText = isCorrect ? "رائع! إجابة دقيقة ✅" : "للأسف! إجابة خاطئة ❌";
+        document.getElementById('logic-title').style.color = isCorrect ? "var(--correct)" : "var(--wrong)";
+        document.getElementById('logic-text').innerText = item.tip;
+        document.getElementById('next-q').classList.remove('hidden');
+        logs.push({ q: item.q, ok: isCorrect, r: item.ans, t: item.tip });
+    }
+
+    function runClock() {
+        let t = 45;
+        const box = document.getElementById('timer-box');
+        box.innerText = t; box.classList.remove('timer-alert');
+        timerObj = setInterval(() => {
+            t--; box.innerText = t;
+            if(t <= 10) box.classList.add('timer-alert');
+            if(t <= 0) { clearInterval(timerObj); verify("N/A", null); }
+        }, 1000);
+    }
+
+    function next() { currentIdx++; render(); }
+
+    function finish() {
+        document.getElementById('quiz').classList.add('hidden');
+        document.getElementById('results').classList.remove('hidden');
+        document.getElementById('score-val').innerText = `${totalPts} / 40`;
+        document.getElementById('final-msg').innerText = `مبروك يا ${uName}! أتممت تحدي النموذج (20) بنجاح.`;
+        
+        const list = document.getElementById('report-list');
+        list.innerHTML = '';
+        logs.forEach((h, i) => {
+            const d = document.createElement('div');
+            d.className = `final-log ${h.ok?'border-ok':'border-no'}`;
+            d.innerHTML = `<div class="copy-tag">أ/ عبدالعزيز الفيفي</div><strong>س${i+1}: ${h.q}</strong><br><span style="color:var(--correct)">الجواب الصحيح: ${h.r}</span><br><small style="color:#999">💡 المنطق: ${h.t}</small>`;
+            list.appendChild(d);
+        });
+    }
+</script>
+</body>
+</html>
